@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+<meta charset="UTF-8">
+<title>Тест</title>
+
+<style>
+body {
+    font-family: Arial;
+    background: linear-gradient(to right, #667eea, #764ba2);
+    color: #333;
+}
+
+.container {
+    background: white;
+    padding: 20px;
+    border-radius: 15px;
+    max-width: 900px;
+    margin: 30px auto;
+}
+
+button {
+    padding: 10px 20px;
+    background: #667eea;
+    color: white;
+    border: none;
+    border-radius: 10px;
+    cursor: pointer;
+    font-size: 16px;
+}
+
+.result {
+    font-size: 22px;
+    margin-top: 20px;
+    font-weight: bold;
+    text-align: center;
+}
+
+/* Қатемен жұмыс үшін стильдер */
+.correct-feedback {
+    color: #27ae60;
+    font-weight: bold;
+    margin-bottom: 10px;
+}
+
+.wrong-feedback {
+    color: #e74c3c;
+    font-weight: bold;
+    margin-bottom: 5px;
+}
+
+.answer-info {
+    padding: 10px;
+    border-left: 4px solid #ccc;
+    margin-bottom: 15px;
+    background: #f9f9f9;
+}
+</style>
+
+</head>
+<body>
+
+<div class="container">
+<h2>📘 Программалық қамтамасыз ету тест</h2>
+
+<div id="quiz-container">
+    <form id="quiz"></form>
+    <button onclick="checkAnswers()">Аяқтау</button>
+</div>
+
+<p id="result" class="result"></p>
+<div id="review"></div> </div>
+
+<script>
+// (Сұрақтар тізімі өзгеріссіз қалады, сондықтан қысқартылып жазылды)
+let allQuestions = [
+    {q:"Программалық қамтамасыз ету деген не?", correct:"Компьютердің жұмысын қамтамасыз ететін бағдарламалар жиынтығы"},
+    {q:"Программалық қамтамасыз ету неше түрге бөлінеді?", correct:"3 түрге"},
+    {q:"Негізгі түрлері қандай?", correct:"Жүйелік, қолданбалы, программалау"},
+    {q:"Операциялық жүйе деген не?", correct:"Компьютердің барлық құрылғыларын басқаратын бағдарлама"},
+    {q:"Ең танымал операциялық жүйе?", correct:"Windows"},
+    {q:"Драйвер деген не?", correct:"Құрылғыларды басқару бағдарламасы"},
+    {q:"Утилита деген не?", correct:"Қосымша қызмет көрсететін бағдарлама"},
+    {q:"Антивирус не үшін қажет?", correct:"Вирустардан қорғау үшін"},
+    {q:"Компьютер вирусы деген не?", correct:"Зиянды бағдарлама"},
+    {q:"Қолданбалы бағдарлама деген не?", correct:"Пайдаланушыға арналған бағдарлама"},
+    // ... қалған сұрақтар осы жерде
+];
+
+// Код жұмыс істеп тұруы үшін маңызды сұрақтарды толтырып қояйық
+let questions = [
+    {q:"Программалық қамтамасыз ету деген не?", correct:"Компьютердің жұмысын қамтамасыз ететін бағдарламалар жиынтығы"},
+    {q:"Программалық қамтамасыз ету неше түрге бөлінеді?", correct:"3 түрге"},
+    {q:"Негізгі түрлері қандай?", correct:"Жүйелік, қолданбалы, программалау"},
+    {q:"Операциялық жүйе деген не?", correct:"Компьютердің барлық құрылғыларын басқаратын бағдарлама"},
+    {q:"Ең танымал операциялық жүйе?", correct:"Windows"},
+    {q:"Драйвер деген не?", correct:"Құрылғыларды басқару бағдарламасы"},
+    {q:"Утилита деген не?", correct:"Қосымша қызмет көрсететін бағдарлама"},
+    {q:"Антивирус не үшін қажет?", correct:"Вирустардан қорғау үшін"},
+    {q:"Компьютер вирусы деген не?", correct:"Зиянды бағдарлама"},
+    {q:"Қолданбалы бағдарлама деген не?", correct:"Пайдаланушыға арналған бағдарлама"},
+    {q:"Мәтіндік редактор мысалы?", correct:"Word"},
+    {q:"Электрондық кесте бағдарламасы?", correct:"Excel"},
+    {q:"Презентация жасау бағдарламасы?", correct:"PowerPoint"},
+    {q:"Браузер деген не?", correct:"Интернетті ашатын бағдарлама"},
+    {q:"Танымал браузер?", correct:"Chrome"},
+    {q:"Программалау тілі деген не?", correct:"Бағдарлама жазуға арналған тіл"},
+    {q:"Танымал программалау тілі?", correct:"Python"},
+    {q:"Компилятор деген не?", correct:"Кодты машиналық тілге аударады"},
+    {q:"Интерпретатор деген не?", correct:"Кодты бірден орындайды"},
+    {q:"Бағдарлама деген не?", correct:"Нұсқаулар жиынтығы"},
+    {q:"Файл деген не?", correct:"Ақпарат сақталатын орын"},
+    {q:"Папка деген не?", correct:"Файлдарды сақтайтын орын"},
+    {q:"Бағдарламаны орнату қалай аталады?", correct:"Инсталляция"},
+    {q:"Бағдарламаны жою?", correct:"Деинсталляция"},
+    {q:"Лицензия деген не?", correct:"Бағдарламаны қолдану құқығы"}
+];
+
+function shuffle(arr){
+ return arr.sort(()=>Math.random()-0.5);
+}
+
+// Тестті генерациялау
+let quiz = document.getElementById("quiz");
+questions.forEach((item,index)=>{
+ let wrong = shuffle(questions)
+   .filter(q => q.correct !== item.correct)
+   .slice(0,3)
+   .map(q => q.correct);
+
+ let answers = shuffle([item.correct, ...wrong]);
+ let html = `<div class="question-block" id="block${index}"><p><b>${index+1}. ${item.q}</b></p>`;
+ answers.forEach(ans=>{
+   html += `<label><input type="radio" name="q${index}" value="${ans}"> ${ans}</label><br>`;
+ });
+ html += `</div><hr>`;
+ quiz.innerHTML += html;
+});
+
+function checkAnswers(){
+ let score = 0;
+ let reviewHtml = "<h3>Қатемен жұмыс:</h3>";
+
+ questions.forEach((item,index)=>{
+   let selected = document.querySelector(`input[name="q${index}"]:checked`);
+   let isCorrect = selected && selected.value === item.correct;
+   
+   if(isCorrect){
+     score++;
+   } else {
+     // Қате жауаптарды жинақтау
+     let userAns = selected ? selected.value : "Жауап берілмеді";
+     reviewHtml += `
+       <div class="answer-info">
+         <p><b>Сұрақ:</b> ${item.q}</p>
+         <p class="wrong-feedback">❌ Сіздің жауабыңыз: ${userAns}</p>
+         <p class="correct-feedback">✅ Дұрыс жауап: ${item.correct}</p>
+       </div>`;
+   }
+ });
+
+ // Нәтижені шығару
+ let resultElement = document.getElementById("result");
+ if(score >= 23) resultElement.innerHTML = "🔥 Өте жақсы! " + score + "/25";
+ else if(score >= 15) resultElement.innerHTML = "👍 Жақсы! " + score + "/25";
+ else resultElement.innerHTML = "😅 Тағы дайындалу керек " + score + "/25";
+
+ // Қателерді көрсету
+ document.getElementById("review").innerHTML = reviewHtml;
+ 
+ // Тест формасын жасырып, тек нәтижені қалдыруға болады (ыңғайлы болу үшін)
+ window.scrollTo(0, 0);
+}
+</script>
+
+</body>
+</html>
